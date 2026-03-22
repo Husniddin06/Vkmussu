@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎧 VKMUSICX | PREMIUM 8D</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Orbitron',sans-serif;}
+:root{
+  --neon:#00f0ff;
+  --pink:#ff004c;
+  --glass:rgba(0,240,255,0.1);
+}
+body{background:linear-gradient(135deg,#0a0a0f,#1a1a2e,#000);color:white;min-height:100vh;padding-bottom:120px;overflow-x:hidden;}
+header{text-align:center;padding:40px 20px;}
+.logo{font-size:48px;background:linear-gradient(45deg,var(--neon),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;}
+.btn{padding:14px 25px;border-radius:25px;border:none;cursor:pointer;font-weight:700;margin:8px;transition:0.3s;position:relative;}
+.btn:hover{transform:scale(1.05);}
+.btn-primary{background:linear-gradient(135deg,var(--neon),#00c3cc);color:black;}
+.btn-premium{background:linear-gradient(135deg,var(--pink),#ff4081);color:white;}
+.btn[data-tooltip]:disabled::after{
+  content: attr(data-tooltip);
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--pink);
+  color: white;
+  padding: 5px 10px;
+  border-radius: 5px;
+  white-space: nowrap;
+  font-size:12px;
+}
+@keyframes neonPulse {
+  0%,100%{box-shadow:0 0 5px var(--pink),0 0 10px var(--pink),0 0 20px var(--pink);}
+  50%{box-shadow:0 0 15px var(--pink),0 0 25px var(--pink),0 0 40px var(--pink);}
+}
+@keyframes neonText {
+  0%,100%{text-shadow:0 0 5px var(--neon),0 0 10px var(--neon),0 0 20px var(--neon);}
+  50%{text-shadow:0 0 15px var(--neon),0 0 25px var(--neon),0 0 40px var(--neon);}
+}
+.pricing{display:flex;justify-content:center;flex-wrap:wrap;gap:20px;padding:30px;}
+.price-card{background:var(--glass);border:1px solid var(--neon);padding:20px;border-radius:20px;width:260px;text-align:center;transition:0.3s;}
+.price-card:hover{box-shadow:0 0 25px var(--neon);}
+.price{font-size:28px;color:var(--neon);margin:10px 0;}
+.qr-section{text-align:center;padding:40px;}
+.qr-img{width:260px;border-radius:20px;border:3px solid var(--neon);box-shadow:0 0 25px var(--neon);}
+.music-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;padding:20px;}
+.card{background:var(--glass);border:1px solid var(--neon);border-radius:20px;padding:20px;transition:0.3s;position:relative;cursor:pointer;}
+.card:hover{box-shadow:0 0 15px var(--neon);}
+.card h3{transition:0.3s;}
+.card:hover h3{animation: neonText 1s infinite;}
+.badge{position:absolute;top:10px;right:10px;padding:5px 10px;border-radius:10px;font-weight:700;font-size:12px;color:black;}
+.badge.free{background:#00ff88;}
+.badge.premium{background:#ff004c;color:white;animation:neonPulse 1.5s infinite;}
+.player{position:fixed;bottom:0;left:0;right:0;background:#000;border-top:2px solid var(--neon);padding:15px;}
+</style>
+</head>
+<body>
+
+<header>
+<h1 class="logo">VKMUSICX BOT</h1>
+<p>🎧 Real 8D • 🔊 Bass Boost • Premium</p>
+<button class="btn btn-primary" onclick="openBot()">🚀 Открыть бота</button>
+<button class="btn btn-premium" onclick="showPremium()">💎 Купить PRO</button>
+</header>
+
+<section class="pricing">
+<div class="price-card">
+<h3>1 МЕСЯЦ</h3><div class="price">50 ₽</div><p>Доступ ко всем трекам</p>
+<button class="btn btn-premium" onclick="pay('1 месяц')">💳 Оплатить</button>
+</div>
+<div class="price-card">
+<h3>3 МЕСЯЦА</h3><div class="price">100 ₽</div><p>8D + Bass Boost</p>
+<button class="btn btn-premium" onclick="pay('3 месяца')">💳 Оплатить</button>
+</div>
+<div class="price-card">
+<h3>6 МЕСЯЦЕВ</h3><div class="price">150 ₽</div><p>Полный Premium</p>
+<button class="btn btn-premium" onclick="pay('6 месяцев')">💳 Оплатить</button>
+</div>
+</section>
+
+<section class="qr-section">
+<h2>🏦 Sberbank to‘lov</h2><p>Отсканируйте QR или нажмите кнопку</p><br>
+<img class="qr-img" src="data:image/jpeg;base64,PUT_BASE64_QR_HERE" /><br><br>
+<button class="btn btn-primary" onclick="pay('manual')">💳 Оплатить через Сberbank</button>
+<button class="btn btn-premium" onclick="paid()">🧾 Я оплатил</button>
+</section>
+
+<section class="music-grid" id="musicGrid"></section>
+
+<div class="player">
+<audio controls style="width:100%" id="audioPlayer"></audio>
+</div>
+
+<script>
+const tg = window.Telegram.WebApp;
+if(tg){tg.ready();tg.expand();}
+let paidUser = localStorage.getItem('vkPaid')==='true';
+
+function openBot(){window.open("https://t.me/VkMuzicXbot");}
+function showPremium(){alert("💎 PRO доступ:\n1 месяц — 50₽\n3 месяца — 100₽\n6 месяцев — 150₽");}
+function pay(plan){window.open("https://www.sberbank.ru/ru/choise_bank?requisiteNumber=79990402614&bankCode=100000000111");}
+function paid(){
+  if(tg) tg.sendData(JSON.stringify({action:'paid',user:tg.initDataUnsafe?.user?.id||'unknown'}));
+  localStorage.setItem('vkPaid','true'); paidUser=true;
+  document.querySelectorAll('.card button[data-premium="true"]').forEach(b=>{
+    b.disabled=false; b.removeAttribute('data-tooltip');
+    const badge=b.parentElement.querySelector('.badge');
+    badge.className='badge free';
+    badge.innerText='Free';
+  });
+  alert('✅ Premium treklar endi sizga ochiq');
+}
+
+const tracks=[
+  {title:"Miyagi Minor",url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",premium:true},
+  {title:"Morgenshtern Cadillac",url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",premium:false},
+  {title:"Kizaru Деньги",url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",premium:true}
+];
+
+const grid=document.getElementById('musicGrid');
+tracks.forEach(t=>{
+  let div=document.createElement('div'); div.className='card';
+  let badge=document.createElement('span'); badge.className='badge';
+  if(t.premium && !paidUser){badge.className='badge premium'; badge.innerText='Premium';}
+  else{badge.className='badge free'; badge.innerText='Free';}
+  div.appendChild(badge);
+
+  let btn=document.createElement('button'); btn.className='btn btn-primary'; btn.innerText='Play';
+  if(t.premium && !paidUser){btn.disabled=true; btn.setAttribute('data-tooltip','🔒 To‘lov qiling');}
+  btn.dataset.premium=t.premium;
+  btn.onclick=()=>{document.getElementById('audioPlayer').src=t.url;document.getElementById('audioPlayer').play();}
+  
+  div.innerHTML+=`<h3>${t.title}</h3>`; div.appendChild(btn); grid.appendChild(div);
+});
+
+// 8D + Bass Boost
+const audio=document.getElementById('audioPlayer');
+const ctx=new (window.AudioContext||window.webkitAudioContext)();
+const source=ctx.createMediaElementSource(audio);
+const panner=ctx.createStereoPanner();
+const bass=ctx.createBiquadFilter();
+bass.type='lowshelf'; bass.frequency.value=200; bass.gain.value=10;
+source.connect(bass).connect(panner).connect(ctx.destination);
+let pan=0; setInterval(()=>{pan+=0.1;panner.pan.value=Math.sin(pan);},100);
+</script>
+</body>
+</html>
